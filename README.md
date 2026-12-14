@@ -42,10 +42,8 @@ _Replace this line. Say which rows you left out and why, and how each figure on 
 
 _Replace this line with your AI coding agent or agents, and any libraries and other tools you used._
 
+Copilot Auto
+
 ## Citation
 
 College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.
-
-## Who did what
-
-_For teams: replace this line with each member's name and what they did. If you worked alone, delete this section._
