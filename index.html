@@ -3,17 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Ten data-driven answers about home sales in college towns.">
+  <meta name="description" content="Ten data-driven answers and an interactive data explorer for 11 campus areas and 18 cities.">
   <title>College-town home sales | Ten questions, one dataset</title>
   <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="styles.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
   <header class="site-header">
     <div class="eyebrow">College-town housing · Data stories</div>
     <h1>Ten questions about home sales near campus</h1>
-    <p class="intro">A data-led tour of prices, market timing, property taxes and distance to campus across 14 college towns.</p>
+    <p class="intro">A data-led tour of prices, market timing, property taxes and distance to campus across 11 campus areas and 18 cities.</p>
+    <button id="theme-toggle" class="button theme-toggle" type="button" aria-pressed="false">Use dark mode</button>
     <p class="scope-note"><strong>Price rule:</strong> unless noted otherwise, price-based questions use sales from $10,000 to $5,000,000 inclusive. Q2, Q3's all-row ranking and Q9 use all rows within their stated criteria.</p>
     <nav class="question-nav" aria-label="Jump to a question">
       <a href="#q1">Q1</a><a href="#q2">Q2</a><a href="#q3">Q3</a><a href="#q4">Q4</a><a href="#q5">Q5</a>
@@ -133,6 +136,120 @@
         </div>
         <p id="q10-answer" class="answer" aria-live="polite"></p>
         <div id="q10-chart" class="chart-frame"></div>
+      </section>
+
+      <section class="question-card explore-card" id="explore" aria-labelledby="explore-title">
+        <div class="question-heading"><span class="question-number">Explore</span><h2 id="explore-title">Explore the Data</h2></div>
+        <p class="question-description">Filter completed sales across the dataset. Results and summary metrics use the valid-price scope unless noted.</p>
+
+        <div class="explore-filter-panel">
+          <div class="explore-filter-grid">
+            <label class="field" for="explore-campus">Campus area
+              <select id="explore-campus"><option value="">All campus areas</option></select>
+            </label>
+            <label class="field" for="explore-year">Sale year
+              <select id="explore-year"><option value="">All years</option></select>
+            </label>
+            <label class="field" for="explore-beds">Bedrooms
+              <select id="explore-beds"><option value="">Any bedroom count</option></select>
+            </label>
+            <label class="field" for="explore-price-min">Minimum price ($)
+              <input id="explore-price-min" type="number" min="10000" max="5000000" step="1000" inputmode="numeric">
+            </label>
+            <label class="field" for="explore-price-max">Maximum price ($)
+              <input id="explore-price-max" type="number" min="10000" max="5000000" step="1000" inputmode="numeric">
+            </label>
+            <label class="field" for="explore-city">City
+              <select id="explore-city"><option value="">All cities</option></select>
+            </label>
+          </div>
+
+          <fieldset class="range-filter">
+            <legend>Living area (sqft)</legend>
+            <div class="range-inputs">
+              <label class="field" for="explore-area-min">Minimum sqft
+                <input id="explore-area-min" type="number" step="1" inputmode="numeric">
+              </label>
+              <label class="field" for="explore-area-max">Maximum sqft
+                <input id="explore-area-max" type="number" step="1" inputmode="numeric">
+              </label>
+            </div>
+            <div class="dual-range" aria-label="Living area range slider">
+              <input id="explore-area-min-range" type="range" aria-label="Minimum living area">
+              <input id="explore-area-max-range" type="range" aria-label="Maximum living area">
+            </div>
+          </fieldset>
+
+          <fieldset class="feature-filters">
+            <legend>Home features</legend>
+            <div class="explore-filter-grid">
+              <label class="field" for="explore-garage">Garage
+                <select id="explore-garage">
+                  <option value="any">Any</option><option value="yes">Yes</option><option value="no">No</option><option value="unknown">Unknown</option>
+                </select>
+              </label>
+              <label class="field" for="explore-basement">Basement
+                <select id="explore-basement">
+                  <option value="any">Any</option><option value="yes">Yes</option><option value="no">No</option><option value="unknown">Unknown</option>
+                </select>
+              </label>
+              <label class="field" for="explore-fireplace">Fireplace
+                <select id="explore-fireplace">
+                  <option value="any">Any</option><option value="yes">Yes</option><option value="no">No</option><option value="unknown">Unknown</option>
+                </select>
+              </label>
+            </div>
+          </fieldset>
+          <div class="explore-actions">
+            <button id="explore-reset" class="button" type="button">Reset Filters</button>
+            <span id="explore-map-selection" class="map-selection" aria-live="polite"></span>
+          </div>
+        </div>
+
+        <div class="kpi-grid" aria-label="Explore summary">
+          <article class="kpi-card"><h3>Total Sales Count</h3><p id="explore-kpi-count">—</p></article>
+          <article class="kpi-card"><h3>Median Sale Price</h3><p id="explore-kpi-price">—</p></article>
+          <article class="kpi-card"><h3>Median Days on Market</h3><p id="explore-kpi-days">—</p></article>
+          <article class="kpi-card"><h3>Median Price/SqFt</h3><p id="explore-kpi-price-sqft">—</p></article>
+        </div>
+        <p id="explore-empty" class="empty-chart" role="status" hidden>No homes match the selected filters. Adjust a filter or reset to see results.</p>
+
+        <div class="explore-grid">
+          <section class="explore-panel" aria-labelledby="map-title">
+            <h3 id="map-title">Campus-area cities</h3>
+            <p class="panel-note">Markers show city sales counts; select a city to filter results.</p>
+            <div id="explore-map" class="explore-map" role="application" aria-label="Map of cities in the dataset"></div>
+          </section>
+          <section class="explore-panel compare-panel" aria-labelledby="compare-title">
+            <h3 id="compare-title">Compare two places</h3>
+            <p class="panel-note">Compare any two campus areas or cities. Tax burden follows Q6's valid-price tax rule.</p>
+            <div class="compare-selectors">
+              <label class="field" for="compare-place-a">Place A<select id="compare-place-a"></select></label>
+              <label class="field" for="compare-place-b">Place B<select id="compare-place-b"></select></label>
+            </div>
+            <div id="compare-results"></div>
+          </section>
+        </div>
+
+        <section class="explore-panel results-panel" aria-labelledby="results-title">
+          <div class="results-heading">
+            <div><h3 id="results-title">Matching sales</h3><p id="explore-results-count" class="panel-note" aria-live="polite"></p></div>
+          </div>
+          <div id="explore-results" class="table-wrap results-table-wrap"></div>
+        </section>
+
+        <section class="explore-panel methods-panel" aria-labelledby="methods-title">
+          <h3 id="methods-title">Data &amp; Methods</h3>
+          <ul>
+            <li><strong>Price scope:</strong> Explore results and price-based metrics include sale prices from $10,000 to $5,000,000 inclusive. The complete dataset retains all rows; Q2, Q3's all-row ranking and Q9 use their separately stated full-dataset rules.</li>
+            <li><strong>Days on market:</strong> <code>contract_date - list_date</code> in days. Rows missing either date are excluded from this metric; sale date is not used as a substitute.</li>
+            <li><strong>Missing features:</strong> Blank or missing garage, basement and fireplace values are <em>Unknown</em>, never <em>No</em>. The Unknown filter selects only missing values.</li>
+            <li><strong>Price per square foot:</strong> Median sale price divided by living area is calculated per sale; missing or zero living area is excluded.</li>
+            <li><strong>Unique key:</strong> <code>listing_id</code>. Every sale row is retained; addresses are not unique and are never used for deduplication.</li>
+            <li><strong>Map:</strong> Cities are placed at the median latitude and longitude of their sales records. Marker sizes reflect all dataset sales in that city.</li>
+            <li><strong>Citation:</strong> College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</li>
+          </ul>
+        </section>
       </section>
     </div>
   </main>

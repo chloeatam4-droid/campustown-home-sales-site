@@ -15,7 +15,7 @@ Each row is one home that sold, described by the attributes that appear in count
 recorder records: where it is, when it was listed and sold, what it sold for, how big it is, when
 it was built, and what it is assessed and taxed at.
 
-The 14 college towns at the center of the collection, by number of rows:
+The 14 largest cities in the collection, by number of rows (the dataset covers 18 cities across 11 campus areas):
 
 | City | Rows | Median sale price |
 |---|---:|---:|
@@ -259,7 +259,7 @@ Every city below appears in the dataset and the counts sum to all 35,442 rows.
 
 ## Where the data came from
 
-Collected in March 2026 from public property listings across 14 US college towns. Each row's
+Collected in March 2026 from public property listings across 18 cities around 11 US university campuses. Each row's
 attributes are property characteristics that also appear in county assessor and recorder records.
 The three dates come from each property's recorded listing and sale history.
 
