@@ -3,326 +3,143 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Median home sale prices by city</title>
+  <meta name="description" content="Ten data-driven answers about home sales in college towns.">
+  <title>College-town home sales | Ten questions, one dataset</title>
   <link rel="icon" href="data:,">
-  <style>
-    :root {
-      color-scheme: light;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      color: #172033;
-      background: #f5f7fb;
-    }
-    body {
-      max-width: 58rem;
-      margin: 0 auto;
-      padding: 3rem 1.25rem;
-      line-height: 1.5;
-    }
-    header {
-      margin-bottom: 2rem;
-    }
-    h1 {
-      max-width: 42rem;
-      margin: 0 0 0.75rem;
-      font-size: clamp(2rem, 5vw, 3.5rem);
-      line-height: 1.05;
-      letter-spacing: -0.04em;
-    }
-    .intro {
-      max-width: 42rem;
-      margin: 0;
-      color: #526078;
-      font-size: 1.1rem;
-    }
-    .rule {
-      display: inline-block;
-      margin-top: 1.25rem;
-      padding: 0.65rem 0.9rem;
-      border-left: 4px solid #2563eb;
-      background: #e8f0ff;
-      color: #1e3a8a;
-      font-weight: 600;
-    }
-    .status {
-      color: #526078;
-    }
-    .filters {
-      display: grid;
-      grid-template-columns: minmax(12rem, 1fr) minmax(12rem, 1fr);
-      gap: 0.75rem;
-      margin-bottom: 1rem;
-    }
-    .field {
-      display: grid;
-      gap: 0.35rem;
-      color: #526078;
-      font-size: 0.85rem;
-      font-weight: 700;
-    }
-    .field input,
-    .field select {
-      width: 100%;
-      min-height: 2.75rem;
-      box-sizing: border-box;
-      border: 1px solid #cbd5e1;
-      border-radius: 0.45rem;
-      background: #fff;
-      color: #172033;
-      font: inherit;
-      font-weight: 400;
-    }
-    .field input {
-      padding: 0.65rem 0.75rem;
-    }
-    .field select {
-      padding: 0.65rem 2.25rem 0.65rem 0.75rem;
-    }
-    .field input:focus,
-    .field select:focus {
-      outline: 3px solid rgb(37 99 235 / 20%);
-      border-color: #2563eb;
-    }
-    .table-wrap {
-      overflow-x: auto;
-      border: 1px solid #dbe2ef;
-      border-radius: 0.75rem;
-      background: #fff;
-      box-shadow: 0 0.5rem 1.5rem rgb(23 32 51 / 8%);
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      text-align: left;
-    }
-    th, td {
-      padding: 0.9rem 1rem;
-      border-bottom: 1px solid #e8edf5;
-    }
-    th {
-      color: #526078;
-      font-size: 0.85rem;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-    td.number, th.number {
-      text-align: right;
-    }
-    tbody tr:last-child td {
-      border-bottom: 0;
-    }
-    .price {
-      color: #123b7a;
-      font-variant-numeric: tabular-nums;
-      font-weight: 700;
-    }
-    .count {
-      color: #526078;
-      font-variant-numeric: tabular-nums;
-    }
-    @media (max-width: 40rem) {
-      body {
-        padding: 2rem 1rem;
-      }
-      .filters {
-        grid-template-columns: 1fr;
-      }
-    }
-    footer {
-      margin-top: 2rem;
-      color: #68758a;
-      font-size: 0.875rem;
-    }
-  </style>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
 </head>
 <body>
+  <header class="site-header">
+    <div class="eyebrow">College-town housing · Data stories</div>
+    <h1>Ten questions about home sales near campus</h1>
+    <p class="intro">A data-led tour of prices, market timing, property taxes and distance to campus across 14 college towns.</p>
+    <p class="scope-note"><strong>Price rule:</strong> unless noted otherwise, price-based questions use sales from $10,000 to $5,000,000 inclusive. Q2, Q3's all-row ranking and Q9 use all rows within their stated criteria.</p>
+    <nav class="question-nav" aria-label="Jump to a question">
+      <a href="#q1">Q1</a><a href="#q2">Q2</a><a href="#q3">Q3</a><a href="#q4">Q4</a><a href="#q5">Q5</a>
+      <a href="#q6">Q6</a><a href="#q7">Q7</a><a href="#q8">Q8</a><a href="#q9">Q9</a><a href="#q10">Q10</a>
+    </nav>
+  </header>
+
   <main>
-    <header>
-      <h1>Median home sale prices by city</h1>
-      <p class="intro">How much did a typical home sell for in each college town?</p>
-      <p class="rule">Only sales of $10,000 or more are included.</p>
-    </header>
-    <p id="status" class="status">Loading sale data...</p>
-    <div class="filters" aria-label="Filter sale prices">
-      <label class="field" for="city-search">
-        Search city
-        <input id="city-search" type="search" placeholder="Try Gainesville" autocomplete="off">
-      </label>
-      <label class="field" for="campus-filter">
-        Campus
-        <select id="campus-filter">
-          <option value="">All campuses</option>
-        </select>
-      </label>
-    </div>
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th scope="col">City</th>
-            <th scope="col">Campus</th>
-            <th scope="col" class="number">Qualifying sales</th>
-            <th scope="col" class="number">Median sale price</th>
-          </tr>
-        </thead>
-        <tbody id="results"></tbody>
-      </table>
+    <p id="status" class="status" role="status" aria-live="polite">Loading the home sales dataset…</p>
+    <div id="dashboard" class="dashboard" hidden>
+      <section class="question-card" id="q1" aria-labelledby="q1-title">
+        <div class="question-heading"><span class="question-number">Q1</span><h2 id="q1-title">Which city has the highest median sale price?</h2></div>
+        <p class="question-description">Every city's median sale price, using valid-price sales.</p>
+        <p id="q1-answer" class="answer"></p>
+        <div id="q1-chart" class="chart-frame"></div>
+        <div id="q1-table"></div>
+      </section>
+
+      <section class="question-card" id="q2" aria-labelledby="q2-title">
+        <div class="question-heading"><span class="question-number">Q2</span><h2 id="q2-title">Where does the mean sit furthest above the median?</h2></div>
+        <p class="question-description">All rows are included. Gap = (mean − median) ÷ median.</p>
+        <p id="q2-answer" class="answer"></p>
+        <div id="q2-chart" class="chart-frame"></div>
+        <div id="q2-table"></div>
+      </section>
+
+      <section class="question-card" id="q3" aria-labelledby="q3-title">
+        <div class="question-heading"><span class="question-number">Q3</span><h2 id="q3-title">How do city mean-price ranks change after applying the price rule?</h2></div>
+        <p class="question-description">Rank 1 is the highest mean. Both rankings include every city.</p>
+        <p id="q3-answer" class="answer"></p>
+        <div id="q3-chart" class="chart-frame"></div>
+        <div id="q3-table" class="table-wrap"></div>
+      </section>
+
+      <section class="question-card" id="q4" aria-labelledby="q4-title">
+        <div class="question-heading"><span class="question-number">Q4</span><h2 id="q4-title">How did campus-area median prices change from 2024 to 2025?</h2></div>
+        <p class="question-description">Percent change in valid-price median: (2025 median − 2024 median) ÷ 2024 median.</p>
+        <p id="q4-answer" class="answer"></p>
+        <div id="q4-chart" class="chart-frame"></div>
+        <div id="q4-table"></div>
+      </section>
+
+      <section class="question-card" id="q5" aria-labelledby="q5-title">
+        <div class="question-heading"><span class="question-number">Q5</span><h2 id="q5-title">Which campus areas are slowest and fastest to go under contract?</h2></div>
+        <p class="question-description">Median days on market = contract date − list date; blank dates are excluded, not treated as zero.</p>
+        <p id="q5-answer" class="answer"></p>
+        <div id="q5-chart" class="chart-frame"></div>
+        <div id="q5-table"></div>
+      </section>
+
+      <section class="question-card" id="q6" aria-labelledby="q6-title">
+        <div class="question-heading"><span class="question-number">Q6</span><h2 id="q6-title">Which campus areas have the highest and lowest tax burden?</h2></div>
+        <p class="question-description">Sum of annual tax ÷ sum of sale price, using valid-price sales with tax &gt; $0 and tax &lt; 10% of sale price.</p>
+        <p id="q6-answer" class="answer"></p>
+        <div id="q6-chart" class="chart-frame"></div>
+        <div id="q6-table"></div>
+      </section>
+
+      <section class="question-card interactive-card" id="q7" aria-labelledby="q7-title">
+        <div class="question-heading"><span class="question-number">Q7</span><h2 id="q7-title">Which city is least expensive for this bedroom count?</h2></div>
+        <p class="question-description">Choose an exact bedroom count. The chart and answer update with the input.</p>
+        <div class="controls">
+          <label class="field" for="q7-beds">Bedrooms
+            <select id="q7-beds"></select>
+          </label>
+        </div>
+        <p id="q7-answer" class="answer" aria-live="polite"></p>
+        <div id="q7-chart" class="chart-frame"></div>
+        <div id="q7-table"></div>
+      </section>
+
+      <section class="question-card interactive-card" id="q8" aria-labelledby="q8-title">
+        <div class="question-heading"><span class="question-number">Q8</span><h2 id="q8-title">Which city has the shortest median days on market in this price range?</h2></div>
+        <p class="question-description">Enter inclusive price endpoints. Rows must also satisfy the valid-price rule and have both listing dates.</p>
+        <div class="controls controls-two">
+          <label class="field" for="q8-min">Minimum price ($)
+            <input id="q8-min" type="number" step="any" inputmode="decimal">
+          </label>
+          <label class="field" for="q8-max">Maximum price ($)
+            <input id="q8-max" type="number" step="any" inputmode="decimal">
+          </label>
+        </div>
+        <p id="q8-answer" class="answer" aria-live="polite"></p>
+        <div id="q8-chart" class="chart-frame"></div>
+        <div id="q8-table"></div>
+      </section>
+
+      <section class="question-card interactive-card" id="q9" aria-labelledby="q9-title">
+        <div class="question-heading"><span class="question-number">Q9</span><h2 id="q9-title">When did sales close in this city and year?</h2></div>
+        <p class="question-description">All rows with a valid sale date are counted, regardless of sale price.</p>
+        <div class="controls controls-two">
+          <label class="field" for="q9-city">City
+            <select id="q9-city"></select>
+          </label>
+          <label class="field" for="q9-year">Sale year
+            <select id="q9-year"></select>
+          </label>
+        </div>
+        <p id="q9-answer" class="answer" aria-live="polite"></p>
+        <div id="q9-chart" class="chart-frame"></div>
+        <div id="q9-table"></div>
+      </section>
+
+      <section class="question-card interactive-card" id="q10" aria-labelledby="q10-title">
+        <div class="question-heading"><span class="question-number">Q10</span><h2 id="q10-title">How far from campus are homes within these criteria?</h2></div>
+        <p class="question-description">Choose a campus area, an inclusive maximum budget, and a minimum bedroom count. Prices must meet the valid-price rule.</p>
+        <div class="controls controls-three">
+          <label class="field" for="q10-campus">Campus area
+            <select id="q10-campus"></select>
+          </label>
+          <label class="field" for="q10-budget">Maximum budget ($)
+            <input id="q10-budget" type="number" step="any" inputmode="decimal">
+          </label>
+          <label class="field" for="q10-beds">Minimum bedrooms
+            <input id="q10-beds" type="number" step="1" inputmode="numeric">
+          </label>
+        </div>
+        <p id="q10-answer" class="answer" aria-live="polite"></p>
+        <div id="q10-chart" class="chart-frame"></div>
+      </section>
     </div>
   </main>
+
   <footer>
     <p>Data: College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Collected March 2026.</p>
+    <p>Rows are sales, keyed by listing_id. Street addresses are not unique. Values are as reported by the collection source and are not independently verified against county records.</p>
   </footer>
-  <script>
-    const dataUrl = "data/college_town_home_sales.csv";
-    const currency = new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0
-    });
-    const integer = new Intl.NumberFormat("en-US", {
-      maximumFractionDigits: 0
-    });
-
-    function parseCsv(text) {
-      const rows = [];
-      let row = [];
-      let field = "";
-      let quoted = false;
-
-      for (let i = 0; i < text.length; i += 1) {
-        const character = text[i];
-        const nextCharacter = text[i + 1];
-
-        if (character === '"') {
-          if (quoted && nextCharacter === '"') {
-            field += '"';
-            i += 1;
-          } else {
-            quoted = !quoted;
-          }
-        } else if (character === "," && !quoted) {
-          row.push(field);
-          field = "";
-        } else if ((character === "\n" || character === "\r") && !quoted) {
-          if (character === "\r" && nextCharacter === "\n") {
-            i += 1;
-          }
-          row.push(field);
-          rows.push(row);
-          row = [];
-          field = "";
-        } else {
-          field += character;
-        }
-      }
-
-      if (field || row.length) {
-        row.push(field);
-        rows.push(row);
-      }
-      return rows;
-    }
-
-    function median(values) {
-      const sorted = values.slice().sort((a, b) => a - b);
-      const middle = Math.floor(sorted.length / 2);
-      return sorted.length % 2 === 0
-        ? (sorted[middle - 1] + sorted[middle]) / 2
-        : sorted[middle];
-    }
-
-    let citySummaries = [];
-
-    function renderRows() {
-      const cityQuery = document.querySelector("#city-search").value.trim().toLocaleLowerCase();
-      const campusQuery = document.querySelector("#campus-filter").value;
-      const results = document.querySelector("#results");
-      results.replaceChildren();
-
-      const visibleSummaries = citySummaries.filter(({ city, campus }) =>
-        (!cityQuery || city.toLocaleLowerCase().includes(cityQuery)) &&
-        (!campusQuery || campus === campusQuery)
-      );
-
-      visibleSummaries.forEach(({ city, campus, prices }) => {
-        const row = document.createElement("tr");
-
-        const cityCell = document.createElement("td");
-        cityCell.textContent = city;
-
-        const campusCell = document.createElement("td");
-        campusCell.textContent = campus;
-
-        const countCell = document.createElement("td");
-        countCell.className = "count number";
-        countCell.textContent = integer.format(prices.length);
-
-        const priceCell = document.createElement("td");
-        priceCell.className = "price number";
-        priceCell.textContent = currency.format(Math.round(median(prices)));
-
-        row.append(cityCell, campusCell, countCell, priceCell);
-        results.append(row);
-      });
-
-      const qualifyingSales = visibleSummaries.reduce((total, summary) => total + summary.prices.length, 0);
-      document.querySelector("#status").textContent =
-        visibleSummaries.length === citySummaries.length
-          ? `${citySummaries.length} cities · ${integer.format(qualifyingSales)} qualifying sales`
-          : `${visibleSummaries.length} of ${citySummaries.length} cities · ${integer.format(qualifyingSales)} qualifying sales`;
-    }
-
-    function render(data) {
-      const rows = parseCsv(data);
-      const headers = rows.shift();
-      const cityIndex = headers.indexOf("city");
-      const priceIndex = headers.indexOf("sale_price");
-      const campusIndex = headers.indexOf("university");
-      const summariesByCity = new Map();
-
-      rows.forEach((row) => {
-        const price = Number(row[priceIndex]);
-        if (row[cityIndex] && Number.isFinite(price) && price >= 10000) {
-          const campus = row[campusIndex];
-          const summary = summariesByCity.get(row[cityIndex]) || {
-            city: row[cityIndex],
-            campus,
-            prices: []
-          };
-          summary.prices.push(price);
-          summariesByCity.set(row[cityIndex], summary);
-        }
-      });
-
-      citySummaries = [...summariesByCity.values()]
-        .sort((summaryA, summaryB) => summaryA.city.localeCompare(summaryB.city));
-
-      const campusFilter = document.querySelector("#campus-filter");
-      [...new Set(citySummaries.map(({ campus }) => campus))]
-        .sort((campusA, campusB) => campusA.localeCompare(campusB))
-        .forEach((campus) => {
-          const option = document.createElement("option");
-          option.value = campus;
-          option.textContent = campus;
-          campusFilter.append(option);
-        });
-
-      document.querySelector("#city-search").addEventListener("input", renderRows);
-      campusFilter.addEventListener("change", renderRows);
-      renderRows();
-    }
-
-    fetch(dataUrl)
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error(`Could not load sale data (${response.status})`);
-        }
-        return response.text();
-      })
-      .then(render)
-      .catch((error) => {
-        document.querySelector("#status").textContent = `Unable to load sale data: ${error.message}`;
-      });
-  </script>
 </body>
 </html>
