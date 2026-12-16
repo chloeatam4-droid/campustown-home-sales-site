@@ -186,12 +186,12 @@ function renderHorizontalBars(target, options) {
     return;
   }
 
-  const width = 900;
-  const top = 46;
-  const bottom = 54;
-  const left = 220;
-  const right = 46;
-  const rowHeight = 27;
+  const width = 1000;
+  const top = 52;
+  const bottom = 62;
+  const left = 250;
+  const right = 48;
+  const rowHeight = 34;
   const height = top + bottom + data.length * rowHeight;
   const values = data.map((item) => item.value);
   let min = Math.min(0, ...values);
@@ -235,9 +235,9 @@ function renderHorizontalBars(target, options) {
     const valueX = scaleX(item.value);
     const rect = textNode(svg, "rect", {
       x: Math.min(zeroX, valueX),
-      y: centerY - 7,
+      y: centerY - 9,
       width: Math.max(1, Math.abs(valueX - zeroX)),
-      height: 14,
+      height: 18,
       rx: 3,
       class: item.secondary ? "bar-mark secondary" : "bar-mark",
       tabindex: 0
@@ -254,12 +254,12 @@ function renderRankDumbbell(target, rows) {
     return;
   }
   const title = "City rank by mean sale price: all sales vs. valid-price sales";
-  const width = 900;
-  const top = 52;
-  const bottom = 46;
-  const left = 210;
-  const right = 48;
-  const rowHeight = 26;
+  const width = 1000;
+  const top = 56;
+  const bottom = 58;
+  const left = 240;
+  const right = 50;
+  const rowHeight = 34;
   const height = top + bottom + rows.length * rowHeight;
   const svg = svgElement(target, title, width, height);
   textNode(svg, "text", { x: left, y: 22, class: "chart-title" }, title);
@@ -291,7 +291,7 @@ function renderRankDumbbell(target, rows) {
       { rank: item.validRank, className: "dot-mark secondary", name: "Valid price", value: item.validMean }
     ].forEach((point) => {
       const circle = textNode(svg, "circle", {
-        cx: scaleX(point.rank), cy: y, r: 5, class: point.className, tabindex: 0
+        cx: scaleX(point.rank), cy: y, r: 6, class: point.className, tabindex: 0
       }, "");
       const tip = document.createElementNS(SVG_NS, "title");
       tip.textContent = `${item.city} · ${point.name}: rank ${point.rank}, mean ${money.format(point.value)}`;
@@ -306,8 +306,8 @@ function renderRankDumbbell(target, rows) {
 
 function renderMonthlyLine(target, counts, city, year) {
   const title = `Monthly home sale closings · ${city} · ${year}`;
-  const width = 840;
-  const height = 330;
+  const width = 900;
+  const height = 400;
   const left = 62;
   const right = 26;
   const top = 48;
@@ -355,8 +355,8 @@ function renderDistanceHistogram(target, values, medianValue, title) {
     renderEmpty(target, "No sales match these criteria.");
     return;
   }
-  const width = 840;
-  const height = 330;
+  const width = 900;
+  const height = 400;
   const left = 65;
   const right = 28;
   const top = 48;
@@ -958,7 +958,9 @@ function initializeThemeToggle() {
   const setTheme = (theme) => {
     document.documentElement.dataset.theme = theme;
     toggle.setAttribute("aria-pressed", String(theme === "dark"));
-    toggle.textContent = theme === "dark" ? "Use light mode" : "Use dark mode";
+    toggle.setAttribute("aria-label", `Switch to ${theme === "dark" ? "light" : "dark"} mode`);
+    toggle.querySelector(".theme-icon").textContent = theme === "dark" ? "☼" : "☾";
+    toggle.querySelector(".theme-label").textContent = theme === "dark" ? "Light mode" : "Dark mode";
   };
   setTheme("light");
   toggle.addEventListener("click", () => {
@@ -1626,7 +1628,7 @@ async function start() {
     initializeThemeToggle();
     document.querySelector("#dashboard").hidden = false;
     initializeExplore(records, metadata);
-    status.textContent = `${whole.format(records.length)} sales loaded · 10 questions and Explore ready`;
+    status.hidden = true;
   } catch (error) {
     status.classList.add("error");
     status.textContent = `Unable to load the home sales analysis: ${error.message}`;
