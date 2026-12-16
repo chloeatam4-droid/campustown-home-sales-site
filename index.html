@@ -18,9 +18,10 @@
     <p class="intro">A data-led tour of prices, market timing, property taxes and distance to campus across 11 campus areas and 18 cities.</p>
     <button id="theme-toggle" class="button theme-toggle" type="button" aria-pressed="false">Use dark mode</button>
     <p class="scope-note"><strong>Price rule:</strong> unless noted otherwise, price-based questions use sales from $10,000 to $5,000,000 inclusive. Q2, Q3's all-row ranking and Q9 use all rows within their stated criteria.</p>
-    <nav class="question-nav" aria-label="Jump to a question">
+    <nav class="question-nav" aria-label="Jump to a section">
       <a href="#q1">Q1</a><a href="#q2">Q2</a><a href="#q3">Q3</a><a href="#q4">Q4</a><a href="#q5">Q5</a>
       <a href="#q6">Q6</a><a href="#q7">Q7</a><a href="#q8">Q8</a><a href="#q9">Q9</a><a href="#q10">Q10</a>
+      <a href="#explore">Explore</a><a href="#insights">Insights</a>
     </nav>
   </header>
 
@@ -249,6 +250,35 @@
             <li><strong>Map:</strong> Cities are placed at the median latitude and longitude of their sales records. Marker sizes reflect all dataset sales in that city.</li>
             <li><strong>Citation:</strong> College-town home sales dataset, version 1.0 (2026). University of Illinois-Deloitte Foundation Center for Business Emerging Technologies. Data collected March 2026.</li>
           </ul>
+        </section>
+
+        <section class="insights-section" id="insights" aria-labelledby="insights-title">
+          <div class="question-heading"><h2 id="insights-title">Insights</h2></div>
+          <div class="insights-grid">
+            <article class="insight-card" aria-labelledby="quality-title">
+              <h3 id="quality-title">Data quality: a tax outlier changes the story</h3>
+              <p>Q6 is sensitive to one dramatic source value. For this comparison, both columns start with sales priced $10,000–$5,000,000 inclusive and with a reported annual tax above $0. If every such tax were kept, the 34,770 sales would contribute $1,225,101,732 in annual tax on $17,383,549,475 in sale prices: a weighted tax-to-price ratio of 7.05%. The largest outlier is an annual tax of $1,000,000,000 attached to an $849,000 sale—117,785.63% of its sale price. The dataset warns that reported values are not independently verified, so correcting the bill by guesswork would be unjustified.</p>
+              <p>Q6 instead applies its stated scope: keep tax strictly below 10% of sale price. That rule excludes 87 records—not just the billion-dollar entry—and leaves 34,683 sales, $196,329,459 in tax and $17,352,190,655 in sale prices. The weighted ratio becomes 1.13%. Excluded tax totals $1,028,772,273, while excluded sale prices total $31,358,820. This is a scope decision, not a claim that every removed bill is false: it limits the influence of implausible tax-to-price values, keeps original rows intact, and makes Q6's comparison reproducible.</p>
+              <div class="insights-table-wrap">
+                <table class="insights-table">
+                  <caption>Same valid-price range and positive-tax requirement; Q6 adds the tax-to-price cap.</caption>
+                  <thead><tr><th scope="col">Measure</th><th scope="col">Without cap</th><th scope="col">Q6 scope</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Sales used</th><td class="number">34,770</td><td class="number">34,683</td></tr>
+                    <tr><th scope="row">Annual tax sum</th><td class="number">$1,225,<wbr>101,<wbr>732</td><td class="number">$196,<wbr>329,<wbr>459</td></tr>
+                    <tr><th scope="row">Sale-price sum</th><td class="number">$17,383,<wbr>549,<wbr>475</td><td class="number">$17,352,<wbr>190,<wbr>655</td></tr>
+                    <tr><th scope="row">Tax burden</th><td class="number">7.05%</td><td class="number">1.13%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+            <article class="insight-card" aria-labelledby="agent-title">
+              <h3 id="agent-title">Working with a coding agent</h3>
+              <p>Copilot Auto and a pandas/SQL notebook are useful at different stages. A notebook is an excellent scratchpad for checking a distribution or recomputing a median; the hard part here was keeping the same definitions in a page whose controls update live. Iterating through separate pull requests made each visible change easier to review in context instead of treating a notebook as the final product.</p>
+              <p>The clearest example is the boundary between fixed and interactive results: Q1–Q6 should remain dataset-wide, while Q7–Q10 recalculate when their inputs change and Explore filters its own results. A quick notebook query can verify a count, but it will not reveal a UI wiring mistake that accidentally lets a selected campus change Q1. The feature filters exposed a second edge: a blank basement, garage or fireplace field means Unknown, not No, so those need three distinct states in the filter and matching logic.</p>
+              <p>Copilot was particularly useful for tracing those rules from the displayed controls through the JavaScript filters and back to the answer or table, which is where edge cases like missing dates, zero living area, and empty filter results are easier to catch than by manually copying one-off notebook outputs into a page. I still treat the dataset documentation and computed values as the authority; the agent speeds up implementation and review, not the data judgment.</p>
+            </article>
+          </div>
         </section>
       </section>
     </div>
